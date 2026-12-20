@@ -5,7 +5,7 @@ gatherUsageStats = false
 # Nur auf diesem Rechner erreichbar (keine Freigabe in der Windows-Firewall nötig)
 # und beim ersten Start keine Abfrage einer E-Mail-Adresse im Terminal.
 [server]
-address = "localhost"
+address = "127.0.0.1"
 showEmailPrompt = false
 
 [client]

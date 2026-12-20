@@ -33,7 +33,7 @@ python3 -m venv .venv
 .venv/bin/python -m streamlit run app.py
 ```
 
-Das Dashboard öffnet sich unter http://localhost:8501. Beenden mit Strg+C im Terminal.
+Das Dashboard öffnet sich unter http://127.0.0.1:8501. Beenden mit Strg+C im Terminal.
 
 ## Bedienung
 
