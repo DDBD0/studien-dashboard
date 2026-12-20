@@ -1,0 +1,16 @@
+[project]
+name = "studien-dashboard"
+version = "1.0.0"
+description = "Dashboard zur Überwachung des eigenen Studienfortschritts (Portfolio DLBDSOOFPP01_D)"
+authors = [{ name = "Denis Depner" }]
+requires-python = ">=3.11"
+dependencies = ["streamlit>=1.66,<2", "plotly>=7.1,<8"]
+
+[project.optional-dependencies]
+test = ["pytest>=9.1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
