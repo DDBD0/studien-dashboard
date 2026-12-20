@@ -1,7 +1,7 @@
 """Berechnungen, die mehrere Fachobjekte betreffen.
 
 Der KennzahlenService berechnet aus einem Studenten die Kennzahlen des
-Dashboards. Er hält keinen Zustand und kennt weder Oberfläche noch
+Dashboards. Er speichert keinen Zustand und kennt weder Oberfläche noch
 Datenbank. Das Ergebnis ist ein unveränderliches Datentransferobjekt (DTO).
 """
 

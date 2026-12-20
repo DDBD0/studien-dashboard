@@ -366,7 +366,7 @@ class Studiengang:
     def offene_benotete_ects(self) -> int:
         """ECTS, die noch benotet erworben werden können.
 
-        Von den fehlenden ECTS werden die nicht bestandenen Module abgezogen, die als
+        Von den fehlenden ECTS werden die noch nicht bestandenen Module abgezogen, die als
         unbenotet gekennzeichnet sind, außerdem endgültig nicht bestandene Module, weil
         deren ECTS nicht mehr benotet erworben werden können. Noch nicht erfasste
         Module gelten als benotet.

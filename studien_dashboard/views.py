@@ -104,7 +104,7 @@ def _zeile(nummer: int, modul: Modul) -> dict[str, str | int]:
 
 
 class DashboardView:
-    """Zeigt Zielstatus, Begründung und Einzelheiten auf einer Seite."""
+    """Zeigt Zielkarten, Diagramme und Modultabelle auf einer Seite."""
 
     def anzeigen(self, daten: Kennzahlen, student: Student) -> None:
         sg = student.studiengang

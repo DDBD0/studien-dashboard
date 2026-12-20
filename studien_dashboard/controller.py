@@ -3,7 +3,7 @@
 Der DashboardController ruft Repository und Service auf und liefert der
 Oberfläche vorbereitete Daten. Er kennt nur die abstrakte Klasse
 StudienRepository; welche konkrete Speicherung verwendet wird, entscheidet
-die Application-Klasse beim Start (Composition Root).
+die Klasse DashboardApp beim Start (Composition Root).
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ class DashboardController:
         """Führt eine Änderung aus und speichert sie.
 
         Schlägt die Änderung oder das Speichern fehl, wird der gespeicherte Stand neu
-        geladen, damit Objekte im Speicher und Datenbank nicht auseinanderlaufen.
+        geladen, damit Objekte im Speicher und Datenbank nicht voneinander abweichen.
         Die Views holen ihre Daten danach neu. Der ursprüngliche Fehler wird
         weitergegeben, auch wenn das erneute Laden scheitert.
         """

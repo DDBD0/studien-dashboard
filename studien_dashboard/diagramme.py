@@ -71,7 +71,7 @@ class DiagrammFabrik:
                 hovertemplate="Prognose: %{y} ECTS im %{x|%m/%Y}<extra></extra>"))
             rechts = max(rechts, daten.prognose)
 
-        # Linie für den Stichtag als Form, Beschriftung getrennt (sicher bei Datumsachsen)
+        # Stichtag als Linie über add_shape, Beschriftung getrennt (funktioniert auch bei Datumsachsen)
         fig.add_shape(type="line", x0=daten.stichtag, x1=daten.stichtag, y0=0, y1=1, yref="paper",
                       line={"color": GRAU, "width": 1, "dash": "dot"})
         fig.add_annotation(x=daten.stichtag, y=1, yref="paper", text="Stichtag", showarrow=False,

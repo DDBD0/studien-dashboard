@@ -2,8 +2,8 @@
 
 Die Fachklassen kennen die Datenbank nicht; das Repository übersetzt zwischen
 Objekten und Tabellen. Kompositionen werden über Fremdschlüssel mit ON DELETE
-CASCADE abgebildet. CHECK- und UNIQUE-Regeln sichern die wichtigsten fachlichen
-Regeln in der Datenbank ein zweites Mal ab.
+CASCADE abgebildet. CHECK- und UNIQUE-Bedingungen sichern die wichtigsten fachlichen
+Regeln zusätzlich in der Datenbank ab.
 """
 
 from __future__ import annotations
