@@ -9,6 +9,7 @@ wird festgelegt, dass die Daten in SQLite gespeichert werden.
 
 from __future__ import annotations
 
+import sqlite3
 from datetime import date
 from pathlib import Path
 
@@ -82,8 +83,8 @@ def main() -> None:
     st.set_page_config(page_title="Studien-Dashboard", layout="wide")
     try:
         app = DashboardApp()
-    except Validierungsfehler as fehler:
-        st.error(f"Die Datei {DATENBANK.name} enthält ungültige Daten: {fehler}")
+    except (Validierungsfehler, sqlite3.Error) as fehler:
+        st.error(f"Die Datei {DATENBANK.name} konnte nicht geladen werden: {fehler}")
         st.info(f"Zum Zurücksetzen das Programm beenden und {DATENBANK.name} löschen. "
                 "Beim nächsten Start werden die Beispieldaten neu angelegt.")
         return

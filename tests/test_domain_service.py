@@ -293,3 +293,21 @@ def test_controller_laedt_nach_speicherfehler_neu(tmp_path):
         controller.modul_anlegen(3, "NEU", "Neu", 5, Pruefungsform.KLAUSUR)
     with pytest.raises(KeyError):
         controller.student.studiengang.modul_finden("NEU")              # nicht im Speicher geblieben
+
+
+def test_zeitziel_bleibt_nach_dem_abschluss_im_plan():
+    st = Student("A", "1", date(2025, 10, 1), Studiengang("Y", Abschlussgrad.BACHELOR_OF_SCIENCE, 10, 36))
+    zeitziel = st.zeitziel_hinzufuegen(36)
+    st.studiengang.semester_hinzufuegen(1).modul_hinzufuegen("A", "A", 10, Pruefungsform.KLAUSUR) \
+        .pruefungsleistung.versuch_hinzufuegen(date(2026, 6, 1)) \
+        .ergebnis_erfassen(Versuchsstatus.BESTANDEN, Decimal("2.0"))
+    for stichtag in (date(2026, 7, 1), date(2029, 1, 1), date(2035, 1, 1)):
+        assert zeitziel.prognose_abschluss(st, stichtag) == date(2026, 6, 1)
+        assert zeitziel.bewerte(st, stichtag) is Zielstatus.IM_PLAN
+
+
+def test_pruefungstermin_vor_studienbeginn_wird_abgelehnt(tmp_path):
+    controller = DashboardController(KennzahlenService(), SqliteStudienRepository(tmp_path / "t.db"))
+    controller.student_anlegen(Beispieldaten.erstellen())
+    with pytest.raises(Validierungsfehler):
+        controller.versuch_anmelden("NWS", date(2020, 1, 1))

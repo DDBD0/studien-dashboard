@@ -47,7 +47,7 @@ Das Dashboard öffnet sich unter http://127.0.0.1:8501. Beenden mit Strg+C im Te
 .venv\Scripts\python -m pytest        # macOS/Linux: .venv/bin/python -m pytest
 ```
 
-Die 45 Tests prüfen die Kennzahlen gegen die Werte der Skizze, das Speichern und Laden, die Validierung der Eingaben und das Verhalten bei veränderten Datenbankinhalten.
+Die 47 Tests prüfen die Kennzahlen gegen die Werte der Skizze, das Speichern und Laden, die Validierung der Eingaben und das Verhalten bei veränderten Datenbankinhalten.
 
 ## Aufbau
 

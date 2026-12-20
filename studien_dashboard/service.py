@@ -37,6 +37,7 @@ class KennzahlenService:
     """Berechnet die Kennzahlen des Dashboards aus den Fachobjekten."""
 
     def berechne(self, student: Student, stichtag: date) -> Kennzahlen:
+        """Wertet alle Ziele und Kennzahlen des Studenten zum Stichtag aus."""
         if not isinstance(stichtag, date) or isinstance(stichtag, datetime):
             raise Validierungsfehler("Der Stichtag muss ein Datum sein.")
         sg = student.studiengang

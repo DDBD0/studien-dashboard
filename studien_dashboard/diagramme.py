@@ -63,12 +63,12 @@ class DiagrammFabrik:
             x=ist_x, y=ist_y, mode="lines", name="Ist", line={"color": BLAU, "width": 2, "shape": "hv"},
             hovertemplate="Ist: %{y} ECTS am %{x|%d.%m.%Y}<extra></extra>"))
         rechts = soll_ende
-        if daten.prognose is not None:
+        if daten.prognose is not None and summe < sg.gesamt_ects:       # nach dem Abschluss keine Prognose
             fig.add_trace(go.Scatter(
                 x=[daten.stichtag, daten.prognose], y=[summe, sg.gesamt_ects], mode="lines+markers",
                 name="Prognose bei aktuellem Tempo", line={"color": BLAU, "width": 2, "dash": "dot"},
                 marker={"size": [0, 8], "color": BLAU},
-                hovertemplate="Prognose: %{y} ECTS im %{x|%m/%Y}<extra></extra>"))
+                hovertemplate="Prognose: %{y} ECTS bis %{x|%m/%Y}<extra></extra>"))
             rechts = max(rechts, daten.prognose)
 
         # Stichtag als Linie über add_shape, Beschriftung getrennt (funktioniert auch bei Datumsachsen)
@@ -99,8 +99,12 @@ class DiagrammFabrik:
         module.sort()
 
         fig = go.Figure()
-        for name, farbe, im_ziel in (("Note im Ziel", BLAU, True), ("schlechter als Ziel", ORANGE, False)):
-            auswahl = [m for m in module if zielnote is None or (m[3] <= zielnote) == im_ziel]
+        if zielnote is None:                                 # ohne Notenziel: eine einzige Reihe
+            reihen = [("Note", BLAU, module)]
+        else:
+            reihen = [("Note im Ziel", BLAU, [m for m in module if m[3] <= zielnote]),
+                      ("schlechter als Ziel", ORANGE, [m for m in module if m[3] > zielnote])]
+        for name, farbe, auswahl in reihen:
             if not auswahl:
                 continue
             fig.add_trace(go.Bar(
@@ -113,7 +117,7 @@ class DiagrammFabrik:
             fig.add_hline(y=float(zielnote), line={"color": GRAU, "width": 2, "dash": "dash"},
                           annotation_text=f"Zielnote {zielnote:.1f}".replace(".", ","),
                           annotation_position="top right")
-        fig.update_layout(height=320, margin={"l": 10, "r": 10, "t": 10, "b": 10}, bargap=0.25,
+        fig.update_layout(height=320, margin={"l": 10, "r": 10, "t": 10, "b": 10}, bargap=0.25, barmode="overlay",
                           legend={"orientation": "h", "y": -0.18, "x": 0})
         fig.update_xaxes(categoryorder="array", categoryarray=[m[1] for m in module])
         fig.update_yaxes(range=[4.0, 1.0], tickvals=[1, 2, 3, 4], ticktext=["1,0", "2,0", "3,0", "4,0"],

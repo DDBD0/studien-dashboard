@@ -8,6 +8,7 @@ Views rechnen nichts selbst: Kennzahlen kommen aus dem Kennzahlen-Objekt,
 
 from __future__ import annotations
 
+import sqlite3
 from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
@@ -107,6 +108,7 @@ class DashboardView:
     """Zeigt Zielkarten, Diagramme und Modultabelle auf einer Seite."""
 
     def anzeigen(self, daten: Kennzahlen, student: Student) -> None:
+        """Zeichnet Kopfzeile, Zielkarten, Diagramme und Tabelle."""
         sg = student.studiengang
         st.title("Studien-Dashboard")
         st.caption(f"{sg.abschluss.value} {sg.bezeichnung} · Beginn {_datum(student.studienbeginn)} · "
@@ -169,8 +171,8 @@ class DashboardView:
         # Skala von 4,0 (links) bis 1,0 (rechts); die Marke zeigt die Zielnote
         anteil = 0.0 if schnitt is None else float((Decimal("4.0") - schnitt) / 3)
         st.markdown(_balken(anteil, float((Decimal("4.0") - ziel.zielnote) / 3)), unsafe_allow_html=True)
-        st.markdown(_fakten([("benötigter Restschnitt", _restschnitt(daten.restschnitt)),
-                             ("beste / schlechteste Note",
+        st.markdown(_fakten([("Benötigter Restschnitt", _restschnitt(daten.restschnitt)),
+                             ("Beste / schlechteste Note",
                               f"{_zahl(daten.beste_note, 1)} / {_zahl(daten.schlechteste_note, 1)}"),
                              ("Wiederholungen", str(daten.wiederholungen))]), unsafe_allow_html=True)
 
@@ -197,6 +199,7 @@ class ErfassungView:
     """Formulare zum Anlegen von Modulen, Anmelden von Prüfungen und Erfassen von Ergebnissen."""
 
     def anzeigen(self, controller: DashboardController) -> None:
+        """Zeigt die drei Formulare in eigenen Reitern."""
         student = controller.student
         if student is None:
             st.info("Es sind noch keine Studiendaten vorhanden.")
@@ -217,7 +220,7 @@ class ErfassungView:
         """
         try:
             aktion()
-        except (Validierungsfehler, KeyError) as fehler:
+        except (Validierungsfehler, KeyError, sqlite3.Error) as fehler:
             st.error(fehler.args[0] if fehler.args else str(fehler))
             return
         st.session_state[MELDUNG] = meldung

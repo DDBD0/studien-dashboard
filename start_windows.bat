@@ -15,7 +15,7 @@ if not exist ".venv\Scripts\python.exe" (
 echo Pakete werden geprueft und bei Bedarf installiert (beim ersten Start etwa 1 bis 2 Minuten) ...
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -q -r requirements.txt
 if errorlevel 1 (
-    echo Die Installation ist fehlgeschlagen. Bitte Internetverbindung und Python-Version (mindestens 3.11) pruefen.
+    echo Die Installation ist fehlgeschlagen. Bitte Internetverbindung und Python-Version pruefen, mindestens 3.11.
     pause
     exit /b 1
 )

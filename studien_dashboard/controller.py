@@ -34,6 +34,7 @@ class DashboardController:
         return self._student
 
     def student_anlegen(self, student: Student) -> None:
+        """Speichert einen neuen Studenten und macht ihn zum aktuellen."""
         if not isinstance(student, Student):
             raise Validierungsfehler("student muss vom Typ Student sein.")
         self._repository.speichern(student)
@@ -64,6 +65,7 @@ class DashboardController:
     # Anwendungsfälle
     def modul_anlegen(self, semester_nr: int, kuerzel: str, titel: str, ects: int,
                       form: Pruefungsform, benotet: bool = True) -> Modul:
+        """Legt ein Modul im angegebenen Semester an; fehlt das Semester, wird es erzeugt."""
         def anlegen(student: Student) -> Modul:
             sg = student.studiengang
             semester = next((s for s in sg.semester if s.nummer == semester_nr and type(semester_nr) is int),
@@ -72,10 +74,15 @@ class DashboardController:
         return self._aendern(anlegen)
 
     def versuch_anmelden(self, kuerzel: str, pruefungstermin: date | None) -> None:
-        self._aendern(lambda st: st.studiengang.modul_finden(kuerzel)
-                      .pruefungsleistung.versuch_hinzufuegen(pruefungstermin))
+        """Meldet einen neuen Prüfungsversuch an; der Termin darf nicht vor dem Studienbeginn liegen."""
+        def anmelden(student: Student) -> None:
+            if isinstance(pruefungstermin, date) and pruefungstermin < student.studienbeginn:
+                raise Validierungsfehler("Der Prüfungstermin liegt vor dem Studienbeginn.")
+            student.studiengang.modul_finden(kuerzel).pruefungsleistung.versuch_hinzufuegen(pruefungstermin)
+        self._aendern(anmelden)
 
     def ergebnis_erfassen(self, kuerzel: str, status: Versuchsstatus, note: Decimal | None) -> None:
+        """Trägt das Ergebnis des letzten Versuchs eines Moduls ein."""
         def erfassen(student: Student) -> None:
             versuche = student.studiengang.modul_finden(kuerzel).pruefungsleistung.versuche
             if not versuche:
@@ -85,6 +92,7 @@ class DashboardController:
 
     # Daten für die Views
     def lade_dashboard_daten(self, stichtag: date) -> Kennzahlen:
+        """Berechnet die Kennzahlen des aktuellen Studenten zum Stichtag."""
         return self._service.berechne(self._aktueller_student(), stichtag)
 
     def offene_module(self) -> list[Modul]:

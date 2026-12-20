@@ -32,6 +32,7 @@ class Beispieldaten:
 
     @classmethod
     def erstellen(cls) -> Student:
+        """Erzeugt den Studenten mit den Daten der Skizze (Stand 01.10.2026)."""
         sg = Studiengang("Cyber Security", Abschlussgrad.BACHELOR_OF_SCIENCE, 180, 36)
         student = Student("Denis Depner", "92208515", date(2025, 10, 1), sg)
         student.zeitziel_hinzufuegen(36)

@@ -80,6 +80,8 @@ def _note(wert: object, feld: str = "Note") -> Decimal:
 
 # Aufzählungstypen
 class Abschlussgrad(Enum):
+    """Akademischer Grad, mit dem der Studiengang abschließt."""
+
     BACHELOR_OF_SCIENCE = "B.Sc."
     BACHELOR_OF_ARTS = "B.A."
     BACHELOR_OF_ENGINEERING = "B.Eng."
@@ -88,6 +90,8 @@ class Abschlussgrad(Enum):
 
 
 class Pruefungsform(Enum):
+    """Form, in der ein Modul geprüft wird."""
+
     KLAUSUR = "Klausur"
     HAUSARBEIT = "Hausarbeit"
     FALLSTUDIE = "Fallstudie"
@@ -99,6 +103,8 @@ class Pruefungsform(Enum):
 
 
 class Versuchsstatus(Enum):
+    """Stand eines einzelnen Prüfungsversuchs."""
+
     ANGEMELDET = "angemeldet"
     IN_BEARBEITUNG = "in Bearbeitung"
     BESTANDEN = "bestanden"
@@ -110,6 +116,8 @@ class Versuchsstatus(Enum):
 
 
 class Modulstatus(Enum):
+    """Stand eines Moduls, abgeleitet aus seinen Prüfungsversuchen."""
+
     OFFEN = "offen"
     ANGEMELDET = "angemeldet"
     IN_BEARBEITUNG = "in Bearbeitung"
@@ -119,6 +127,8 @@ class Modulstatus(Enum):
 
 
 class Zielstatus(Enum):
+    """Ergebnis der Bewertung eines Studienziels zum Stichtag."""
+
     IM_PLAN = "im Plan"
     GEFAEHRDET = "gefährdet"
     VERFEHLT = "verfehlt"
@@ -175,7 +185,7 @@ class Pruefungsversuch:
             raise Validierungsfehler("Nur der letzte Prüfungsversuch kann geändert werden.")
         if not status.ist_bewertet:
             if note is not None:
-                raise Validierungsfehler("Eine Note ist nur bei bewertetem Versuch erlaubt.")
+                raise Validierungsfehler("Eine Note ist nur bei einem bewerteten Versuch erlaubt.")
         elif not self._pruefungsleistung.benotet:
             if note is not None:
                 raise Validierungsfehler("Diese Prüfungsleistung ist unbenotet; eine Note ist nicht erlaubt.")
@@ -300,6 +310,7 @@ class Semester:
 
     def modul_hinzufuegen(self, kuerzel: str, titel: str, ects: int, form: Pruefungsform,
                           benotet: bool = True) -> Modul:
+        """Legt ein Modul in diesem Semester an; das Kürzel muss im Studiengang eindeutig sein."""
         modul = Modul(kuerzel, titel, ects, form, benotet)
         sg = self._studiengang
         if any(m.kuerzel == modul.kuerzel for m in sg.alle_module()):
@@ -314,6 +325,8 @@ class Semester:
 
 
 class Studiengang:
+    """Studiengang mit Gesamt-ECTS, Regelstudienzeit und seinen Semestern."""
+
     def __init__(self, bezeichnung: str, abschluss: Abschlussgrad, gesamt_ects: int,
                  regelstudienzeit_monate: int) -> None:
         self._bezeichnung = _text(bezeichnung, "Bezeichnung")
@@ -491,8 +504,10 @@ class Zeitziel(Studienziel):
         if ects == 0 or monate <= 0:
             return None
         rest = st.studiengang.gesamt_ects - ects
-        if rest <= 0:
-            return monate_addieren(stichtag, 0)
+        if rest <= 0:                                       # fertig: Monat der letzten bestandenen Prüfung
+            termine = [v.pruefungstermin for m in st.studiengang.alle_module() for v in m.pruefungsleistung.versuche
+                       if v.status is Versuchsstatus.BESTANDEN and v.pruefungstermin is not None]
+            return monate_addieren(max(termine, default=stichtag), 0)
         restmonate = rest * monate // ects                 # Monat, in dem das Ziel erreicht wird
         if restmonate > self.MAX_PROGNOSE_MONATE:
             return None
